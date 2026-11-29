@@ -62,6 +62,7 @@ cd ELT-Bench-starter
 conda create -y -n elt python=3.11
 conda activate elt
 pip install -r ELT-Bench/setup/requirements.txt
+pip install -e ".[dev]"
 ```
 
 ## Step 3: Setup Snowflake.
