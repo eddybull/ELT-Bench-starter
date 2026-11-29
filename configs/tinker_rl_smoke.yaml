@@ -1,0 +1,37 @@
+# Minimal 1-step Tinker RLVR smoke-test configuration (Grading Test #3).
+# Runs real SQL execution-derived grading via the local DuckDB + dbt-duckdb backend so a full
+# Tinker RL optimization step completes quickly and deterministically.
+# Switch `destination` / `sandbox` to `snowflake_books.yaml` values for cloud Snowflake RL.
+local_fixture_root: null
+train_tasks:
+  - mini_books
+eval_tasks: []
+
+destination:
+  backend: local_duckdb
+  database: elt_tinker_smoke
+
+sandbox:
+  backend: local
+  default_command_timeout_sec: 30
+  max_command_timeout_sec: 60
+  max_output_chars: 8000
+  cleanup_workspace: true
+  cleanup_namespace: true
+
+grader:
+  comparison_rule: typed
+  replay_transformations: true
+  require_airbyte_provenance: true
+  replay_timeout_sec: 30
+
+model_name: Qwen/Qwen3-8B
+renderer_name: qwen3_disable_thinking
+max_turns: 12
+max_tokens: 4096
+max_trajectory_tokens: 16000
+group_size: 2
+batch_size: 1
+learning_rate: 1.0e-5
+lora_rank: 16
+log_path: ../runs/tinker_rl_smoke

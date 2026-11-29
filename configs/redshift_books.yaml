@@ -1,0 +1,43 @@
+# Credentialed rollout / RL configuration for official ELT-Bench `books` on Amazon Redshift.
+# Requires `python setup/write_config.py --destination redshift` and `gt_redshift` in ELT-Bench,
+# plus `pip install -e ".[redshift]"` and a Redshift dbt image (`dbt-redshift`).
+elt_bench_root: ../ELT-Bench
+train_tasks:
+  - books
+eval_tasks: []
+
+destination:
+  backend: redshift
+  database: elt_rl
+  credential_path: ../ELT-Bench/setup/destination/redshift_credential.json
+  stage1_workers: 4
+
+sandbox:
+  backend: docker
+  docker_image: elt-swe:offline
+  docker_network: elt-docker_elt_network
+  network_mode: unrestricted
+  default_command_timeout_sec: 300
+  max_command_timeout_sec: 600
+  max_output_chars: 12000
+  airbyte_host_url: http://localhost:8000/api/public/v1
+  airbyte_credential_path: ../ELT-Bench/setup/airbyte/airbyte_credential.json
+  cleanup_workspace: true
+  cleanup_namespace: true
+
+grader:
+  comparison_rule: typed
+  replay_transformations: true
+  require_airbyte_provenance: true
+  replay_timeout_sec: 300
+
+model_name: Qwen/Qwen3-8B
+renderer_name: qwen3_disable_thinking
+max_turns: 100
+max_tokens: 4096
+max_trajectory_tokens: 32000
+group_size: 2
+batch_size: 1
+learning_rate: 1.0e-5
+lora_rank: 32
+log_path: ../runs/redshift_books

@@ -1,0 +1,33 @@
+# Credential-free offline configuration for local integration tests and fast RL smoke tests.
+local_fixture_root: null   # populated by tests or passed via --fixture-root
+train_tasks:
+  - mini_books
+eval_tasks: []
+
+destination:
+  backend: local_duckdb
+  database: elt_local
+
+sandbox:
+  backend: local
+  default_command_timeout_sec: 30
+  max_command_timeout_sec: 60
+  max_output_chars: 12000
+  cleanup_workspace: true
+  cleanup_namespace: true
+
+grader:
+  comparison_rule: typed
+  replay_transformations: true
+  require_airbyte_provenance: true
+  replay_timeout_sec: 30
+
+model_name: Qwen/Qwen3-8B
+renderer_name: qwen3_disable_thinking
+max_turns: 20
+max_tokens: 1024
+group_size: 2
+batch_size: 1
+learning_rate: 1.0e-5
+lora_rank: 32
+log_path: ../runs/local_mock

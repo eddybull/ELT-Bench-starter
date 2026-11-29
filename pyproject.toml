@@ -1,0 +1,95 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "elt-bench-rl"
+version = "0.1.0"
+description = "End-to-end Tinker RLVR environment and training recipe for ELT-Bench"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "dbt-duckdb>=1.8",
+    "duckdb>=1.0",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "pyyaml>=6.0",
+    "requests>=2.31",
+    "tinker>=0.30",
+    "tinker-cookbook>=0.1",
+]
+
+[project.optional-dependencies]
+snowflake = [
+    "snowflake-connector-python>=3.12",
+]
+databricks = [
+    "databricks-sql-connector>=3.4",
+    "databricks-sdk>=0.30",
+]
+redshift = [
+    "redshift-connector>=2.1",
+]
+all-warehouses = [
+    "snowflake-connector-python>=3.12",
+    "databricks-sql-connector>=3.4",
+    "databricks-sdk>=0.30",
+    "redshift-connector>=2.1",
+]
+dev = [
+    "mypy>=1.11",
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.6",
+    "types-PyYAML>=6.0",
+    "types-requests>=2.31",
+]
+
+[project.scripts]
+elt-rl-rollout = "elt_bench_rl.rollout:main"
+elt-rl-train = "elt_bench_rl.train:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not credentialed and not tinker'"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "credentialed: requires live Snowflake, Airbyte 1.5.1, and Docker source containers",
+    "tinker: requires TINKER_API_KEY and executes a live Tinker RL step",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["ELT-Bench"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = [
+    "duckdb.*",
+    "pandas.*",
+    "yaml.*",
+    "snowflake.*",
+    "databricks.*",
+    "redshift_connector.*",
+    "psycopg2.*",
+    "tinker.*",
+    "tinker_cookbook.*",
+    "chz.*",
+]
+ignore_missing_imports = true
